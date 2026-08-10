@@ -1,8 +1,12 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  functions = "netlify/functions"
 
-# SPA fallback so refreshes don't 404
+[functions]
+  node_bundler = "esbuild"
+
+# serve SPA, but let function routes pass through
 [[redirects]]
   from = "/*"
   to = "/index.html"
