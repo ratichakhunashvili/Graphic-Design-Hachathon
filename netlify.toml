@@ -6,7 +6,12 @@
 [functions]
   node_bundler = "esbuild"
 
-# serve SPA, but let function routes pass through
+# keep Netlify functions working and fall back to SPA for other routes
+[[redirects]]
+  from = "/.netlify/functions/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

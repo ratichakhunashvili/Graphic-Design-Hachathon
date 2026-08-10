@@ -1,6 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCw9dzPplC7WeNah_IcbQjHKBAIcWklRzE",
@@ -14,6 +15,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
 export const EMAIL_DOMAIN = "skillwill.app";
 export const ADMIN_USER = "ratichakhunashvili";
 export const ADMIN_EMAIL = `${ADMIN_USER}@${EMAIL_DOMAIN}`;

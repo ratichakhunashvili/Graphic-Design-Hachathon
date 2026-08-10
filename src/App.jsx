@@ -28,7 +28,7 @@ import {
   Loader2,
   Download,
 } from "lucide-react";
-import { auth, db, EMAIL_DOMAIN, ADMIN_EMAIL, ADMIN_USER } from "./firebase.js";
+import { auth, db, storage, EMAIL_DOMAIN, ADMIN_EMAIL, ADMIN_USER } from "./firebase.js";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -49,6 +49,7 @@ import {
   arrayUnion,
 } from "firebase/firestore";
 import { playGoofy, unlockAudio } from "./sound.js";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 const C = {
   bg: "#0B0B0E",
@@ -90,22 +91,20 @@ const GOODIES = [
   { e: "🎨", c: "#00B3B3" },
 ];
 
-/* ---- Google Drive via Netlify Functions ---- */
+/* ---- Firebase Storage uploads ---- */
 const FN = "/.netlify/functions";
-const MAX_MB = 6; // Netlify function payload limit; keep .glb under this (Draco-compress if needed)
-const fileUrl = (id, name, dl) =>
-  id
-    ? `${FN}/file?id=${encodeURIComponent(id)}${name ? `&name=${encodeURIComponent(name)}` : ""}${dl ? "&download=1" : ""}`
-    : null;
+const MAX_MB = 6;
+const fileUrl = (id, name, dl) => {
+  if (!id) return null;
+  if (/^https?:\/\//i.test(id)) return id;
+  if (id.startsWith("gs://")) return id;
+  return `${FN}/file?id=${encodeURIComponent(id)}${name ? `&name=${encodeURIComponent(name)}` : ""}${dl ? "&download=1" : ""}`;
+};
 async function uploadToDrive(team, file) {
-  const url = `${FN}/upload?team=${encodeURIComponent(team)}&name=${encodeURIComponent(file.name)}&mime=${encodeURIComponent(file.type || "application/octet-stream")}`;
-  const res = await fetch(url, { method: "POST", body: file });
-  let d = {};
-  try {
-    d = await res.json();
-  } catch (e) {}
-  if (!res.ok || !d.fileId) throw new Error(d.error || "ატვირთვა ვერ მოხერხდა");
-  return d.fileId;
+  const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+  const storageRef = ref(storage, `projects/${encodeURIComponent(team || "unknown")}/${safeName}`);
+  await uploadBytes(storageRef, file);
+  return getDownloadURL(storageRef);
 }
 function downloadDrive(id, name) {
   const a = document.createElement("a");
@@ -116,6 +115,7 @@ function downloadDrive(id, name) {
   a.remove();
 }
 async function deleteDrive(id) {
+  if (!id || /^https?:\/\//i.test(id) || id.startsWith("gs://")) return;
   try {
     await fetch(fileUrl(id), { method: "DELETE" });
   } catch (e) {}
