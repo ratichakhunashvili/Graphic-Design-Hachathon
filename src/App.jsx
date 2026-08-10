@@ -28,7 +28,14 @@ import {
   Loader2,
   Download,
 } from "lucide-react";
-import { auth, db, storage, EMAIL_DOMAIN, ADMIN_EMAIL, ADMIN_USER } from "./firebase.js";
+import {
+  auth,
+  db,
+  storage,
+  EMAIL_DOMAIN,
+  ADMIN_EMAIL,
+  ADMIN_USER,
+} from "./firebase.js";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -102,7 +109,10 @@ const fileUrl = (id, name, dl) => {
 };
 async function uploadToDrive(team, file) {
   const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-  const storageRef = ref(storage, `projects/${encodeURIComponent(team || "unknown")}/${safeName}`);
+  const storageRef = ref(
+    storage,
+    `projects/${encodeURIComponent(team || "unknown")}/${safeName}`,
+  );
   await uploadBytes(storageRef, file);
   return getDownloadURL(storageRef);
 }
