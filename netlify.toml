@@ -6,7 +6,7 @@
 [functions]
   node_bundler = "esbuild"
 
-# fall back to the SPA entry point for client-side routes
+# serve SPA, but let function routes pass through
 [[redirects]]
   from = "/*"
   to = "/index.html"

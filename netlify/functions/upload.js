@@ -41,7 +41,7 @@ exports.handler = async (event) => {
     const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id&supportsAllDrives=true", {
       method:"POST", headers:{ Authorization:`Bearer ${token}`, "Content-Type":`multipart/related; boundary=${boundary}` }, body });
     const data = await res.json();
-    if (!res.ok) return { statusCode:500, headers:cors, body: JSON.stringify(data) };
+    if (!res.ok) return { statusCode:502, headers:cors, body: JSON.stringify({ error: (data && data.error && data.error.message) || "Drive upload failed" }) };
     return { statusCode:200, headers:{ ...cors, "Content-Type":"application/json" }, body: JSON.stringify({ fileId:data.id, folderId }) };
   } catch (e) { return { statusCode:500, headers:cors, body: JSON.stringify({ error:e.message }) }; }
 };
