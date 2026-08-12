@@ -123,7 +123,7 @@ function TeamForm({mode,initial,onSubmit,onBack,busy}){
   const [picPreview,setPicPreview]=useState(initial?.avatarURL||null);
   const [username,setUsername]=useState(""); const [password,setPassword]=useState(""); const [err,setErr]=useState("");
   const membersClean=members.filter(m=>m.trim());
-  const valid=team.trim()&&membersClean.length&&(isEdit?true:(username.trim()&&password.trim()));
+  const valid=team.trim()&&membersClean.length&&(mode==="create"?(username.trim()&&password.trim()):true);
   const submit=()=>{ if(!valid){setErr("შეავსე გუნდის სახელი, წევრები და ანგარიში.");return;}
     onSubmit({ team:team.trim(), members:membersClean, bio:bio.trim(), avatarMode, emoji, color,
       picFile: avatarMode==="photo"?picFile:null, keepAvatarURL:(avatarMode==="photo"&&!picFile&&initial?.avatarURL)?initial.avatarURL:null,
@@ -132,7 +132,7 @@ function TeamForm({mode,initial,onSubmit,onBack,busy}){
   };
   return(<Centered onBack={onBack}><div className="w-full max-w-lg rounded-2xl p-6 my-6" style={{background:C.surface,border:`1px solid ${C.hair}`}}>
     <div className="mb-4"><Wordmark/></div>
-    <div style={{color:C.white,fontWeight:700,fontSize:20,fontFamily:GEO,marginBottom:18}}>{isEdit?"გუნდის რედაქტირება":"გუნდის რეგისტრაცია"}</div>
+    <div style={{color:C.white,fontWeight:700,fontSize:20,fontFamily:GEO,marginBottom:18}}>{isEdit?"გუნდის რედაქტირება":mode==="finish"?"დაასრულე რეგისტრაცია":"გუნდის რეგისტრაცია"}</div>
     <AvatarPicker mode={avatarMode} emoji={emoji} color={color} preview={picPreview} name={team} onGoody={(e,c)=>{setAvatarMode("emoji");setEmoji(e);setColor(c);}} onPhoto={(f,p)=>{setAvatarMode("photo");setPicFile(f);setPicPreview(p);}}/>
     <Field label="გუნდის სახელი" value={team} onChange={setTeam}/>
     <div style={{color:C.mute,fontSize:12,fontFamily:GEO,marginBottom:6}}>გუნდის წევრები</div>
@@ -140,9 +140,9 @@ function TeamForm({mode,initial,onSubmit,onBack,busy}){
     <button onClick={()=>setMembers(a=>[...a,""])} className="flex items-center gap-1.5 mb-4" style={{color:C.redSoft,fontSize:13,fontFamily:GEO}}><Plus size={15}/> წევრის დამატება</button>
     <div style={{color:C.mute,fontSize:12,fontFamily:GEO,marginBottom:6}}>გუნდის აღწერა (არასავალდებულო)</div>
     <textarea value={bio} onChange={e=>setBio(e.target.value)} rows={2} placeholder="მოკლედ გუნდის/პროექტის შესახებ…" className="w-full px-3 py-2.5 rounded-xl outline-none mb-4 resize-none" style={{background:C.bg,color:C.white,border:`1px solid ${C.hair}`,fontFamily:GEO}}/>
-    {!isEdit&&(<><div style={{height:1,background:C.hair,margin:"6px 0 14px"}}/><div style={{color:C.white,fontWeight:600,fontFamily:GEO,marginBottom:10}}>ანგარიში (ხელახლა შესვლისთვის)</div><Field label="მომხმარებელი" value={username} onChange={setUsername} placeholder="მაგ: team_render"/><Field label="პაროლი" value={password} onChange={setPassword} type="password"/></>)}
+    {mode==="create"&&(<><div style={{height:1,background:C.hair,margin:"6px 0 14px"}}/><div style={{color:C.white,fontWeight:600,fontFamily:GEO,marginBottom:10}}>ანგარიში (ხელახლა შესვლისთვის)</div><Field label="მომხმარებელი" value={username} onChange={setUsername} placeholder="მაგ: team_render"/><Field label="პაროლი" value={password} onChange={setPassword} type="password"/></>)}
     {err&&<div style={{color:C.redSoft,fontSize:13,fontFamily:GEO,marginBottom:10}}>{err}</div>}
-    <Btn className="w-full" onClick={submit} disabled={busy||!valid} style={{opacity:(busy||!valid)?0.5:1}}><span className="flex items-center justify-center gap-2">{busy?<Loader2 size={18} className="animate-spin"/>:<Check size={18}/>} {isEdit?"შენახვა":"რეგისტრაცია"}</span></Btn>
+    <Btn className="w-full" onClick={submit} disabled={busy||!valid} style={{opacity:(busy||!valid)?0.5:1}}><span className="flex items-center justify-center gap-2">{busy?<Loader2 size={18} className="animate-spin"/>:<Check size={18}/>} {isEdit?"შენახვა":mode==="finish"?"დასრულება":"რეგისტრაცია"}</span></Btn>
     <div style={{color:C.mute2,fontSize:12,fontFamily:GEO,marginTop:12,textAlign:"center"}}>3D ფაილს ატვირთავ რეგისტრაციის შემდეგ, პორტალში.</div>
   </div></Centered>);
 }
@@ -184,7 +184,7 @@ function ProjectModal({team,admin,onClose,onSave,onDelete}){
       </div>
       <div className="w-full lg:w-96 flex flex-col" style={{background:C.bg2,borderLeft:`1px solid ${C.hair}`}}>
         <div className="px-5 py-4 overflow-y-auto flex-1">
-          <div className="flex flex-wrap gap-1.5 mb-4">{team.members.map((m,i)=>(<span key={i} style={{background:C.surface,color:"#E7E7EC",fontSize:12,padding:"3px 9px",borderRadius:20,fontFamily:GEO}}>{m}</span>))}</div>
+          <div className="flex flex-wrap gap-1.5 mb-4">{(team.members||[]).map((m,i)=>(<span key={i} style={{background:C.surface,color:"#E7E7EC",fontSize:12,padding:"3px 9px",borderRadius:20,fontFamily:GEO}}>{m}</span>))}</div>
           {team.bio&&<div className="mb-4" style={{color:C.mute,fontSize:13,fontFamily:GEO}}>{team.bio}</div>}
           <div className="flex items-center gap-2 mb-2" style={{color:C.redSoft,fontWeight:700,fontFamily:GEO}}><History size={16}/> ვერსიები (პროგრესი)</div>
           <div className="mb-5"><VersionList versions={team.versions} canDownload={admin} onView={setSel}/></div>
@@ -198,7 +198,7 @@ function IconChip({icon,label,active,onClick}){return(<button onClick={onClick} 
 /* ===================== feed card (shared) ===================== */
 function FeedCard({t,onOpen,rightBadge,footer}){const cur=current(t);return(
   <div className="rounded-2xl mb-4 overflow-hidden" style={{background:C.surface,border:`1px solid ${C.hair}`}}>
-    <div className="flex items-center gap-3 p-4"><Avatar color={t.color} name={t.team} src={t.avatarURL} emoji={t.emoji}/><div className="flex-1 min-w-0"><div style={{color:C.white,fontWeight:700,fontFamily:GEO}}>{t.team}</div><div className="truncate" style={{color:C.mute,fontSize:12,fontFamily:GEO}}>{t.members.join(" · ")}</div></div>{rightBadge}</div>
+    <div className="flex items-center gap-3 p-4"><Avatar color={t.color} name={t.team} src={t.avatarURL} emoji={t.emoji}/><div className="flex-1 min-w-0"><div style={{color:C.white,fontWeight:700,fontFamily:GEO}}>{t.team}</div><div className="truncate" style={{color:C.mute,fontSize:12,fontFamily:GEO}}>{(t.members||[]).join(" · ")}</div></div>{rightBadge}</div>
     {t.bio&&<div className="px-4 pb-3" style={{color:"#D5D5DD",fontSize:14,fontFamily:GEO}}>{t.bio}</div>}
     <button onClick={()=>onOpen(t)} className="relative w-full block" style={{height:190}}><div className="w-full h-full flex items-center justify-center" style={{background:`radial-gradient(circle at 50% 40%, ${t.color}22, ${C.bg} 70%)`}}>{cur?(PREVIEWABLE.includes(cur.ext)?<Box size={50} color={t.color} strokeWidth={1.2}/>:<FileBox size={50} color={t.color} strokeWidth={1.2}/>):<span style={{color:C.mute2,fontFamily:GEO,fontSize:13}}>ჯერ არ აუტვირთავს</span>}</div>{cur&&<><div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition" style={{background:"rgba(11,11,14,.55)"}}><span className="flex items-center gap-2 px-4 py-2 rounded-xl font-semibold" style={{background:C.red,color:"#fff",fontFamily:GEO}}><Eye size={18}/> ნახვა</span></div><div className="absolute bottom-3 right-3 px-2 py-1 rounded-md flex items-center gap-1" style={{background:"rgba(11,11,14,.7)",color:C.mute,fontSize:11}}>{(t.versions||[]).length} ვერსია · {cur.name}</div></>}</button>
     {footer}
@@ -213,7 +213,7 @@ function AdminPanel({teams,onAnnounce,onGrade,onDelete,onLogout}){
   return(<div style={{minHeight:"100vh",background:C.bg}}>
     <div className="sticky top-0 z-30" style={{background:C.bg2,borderBottom:`1px solid ${C.hair}`}}>
       <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between"><div className="flex items-center gap-3"><Wordmark size={16}/><span style={{color:C.mute2}}>·</span><span style={{color:C.mute,fontFamily:GEO,fontSize:14}}>ადმინ პანელი</span></div><div className="flex items-center gap-2"><button onClick={()=>setComposer(v=>!v)} className="px-3 py-2 rounded-xl font-semibold flex items-center gap-2" style={{background:C.red,color:"#fff",fontFamily:GEO,fontSize:14}}><Megaphone size={16}/> გამოცხადება</button><button onClick={onLogout} style={{color:C.mute}}><LogOut size={18}/></button></div></div>
-      <div className="max-w-3xl mx-auto px-4 flex gap-6">{[["feed","ნამუშევრები"],["board","შედეგები"]].map(([k,l])=>(<button key={k} onClick={()=>setTab(k)} className="pb-3 -mb-px font-semibold" style={{color:tab===k?C.white:C.mute,borderBottom:`2px solid ${tab===k?C.red:"transparent"}`,fontFamily:GEO,fontSize:14}}>{l}</button>))}</div></div>
+      <div className="max-w-3xl mx-auto px-4 flex gap-6">{[["feed","ნამუშევრები"],["board","შედეგები"],["accounts","ანგარიშები"]].map(([k,l])=>(<button key={k} onClick={()=>setTab(k)} className="pb-3 -mb-px font-semibold" style={{color:tab===k?C.white:C.mute,borderBottom:`2px solid ${tab===k?C.red:"transparent"}`,fontFamily:GEO,fontSize:14}}>{l}</button>))}</div></div>
     {composer&&(<div className="max-w-3xl mx-auto px-4 pt-4"><div className="rounded-2xl p-4" style={{background:C.surface,border:`1px solid ${C.hair}`}}><div style={{color:C.white,fontWeight:700,fontFamily:GEO,marginBottom:10}}>გამოცხადება ყველა გუნდისთვის</div><div className="flex flex-wrap gap-2 mb-3">{presets.map((p,i)=>(<button key={i} onClick={()=>{onAnnounce(p.text);setComposer(false);}} className="flex items-center gap-2 px-3 py-2 rounded-xl font-semibold" style={{background:C.surface2,color:C.white,border:`1px solid ${C.hair}`,fontFamily:GEO,fontSize:13}}>{p.icon} {p.text}</button>))}</div><div className="flex gap-2"><input value={custom} onChange={e=>setCustom(e.target.value)} placeholder="საკუთარი გამოცხადება…" className="flex-1 px-3 py-2 rounded-xl outline-none" style={{background:C.bg,color:C.white,border:`1px solid ${C.hair}`,fontFamily:GEO}}/><Btn onClick={()=>{if(custom.trim()){onAnnounce(custom.trim());setCustom("");setComposer(false);}}}><Send size={16}/></Btn></div></div></div>)}
     <div className="max-w-3xl mx-auto px-4 py-5">
       {tab==="feed"&&teams.length===0&&<div className="text-center py-16" style={{color:C.mute,fontFamily:GEO}}>ჯერ არცერთი გუნდი არ დარეგისტრირებულა</div>}
@@ -222,6 +222,15 @@ function AdminPanel({teams,onAnnounce,onGrade,onDelete,onLogout}){
           rightBadge={tot!=null?<span style={{background:C.redDim,color:C.redSoft,fontWeight:700,padding:"5px 12px",borderRadius:20,fontSize:14}}>{tot}/25</span>:<span style={{background:C.surface2,color:C.mute,padding:"5px 12px",borderRadius:20,fontSize:12,fontFamily:GEO}}>შეუფასებელი</span>}
           footer={<div className="p-3 flex gap-2"><Btn variant="ghost" className="flex-1" onClick={()=>setOpen(t)}><span className="flex items-center justify-center gap-2"><Eye size={16}/> ინსპექცია და შეფასება</span></Btn>{current(t)&&<button onClick={()=>download(current(t).url,current(t).name)} className="px-3 rounded-xl" style={{background:C.surface2,color:C.white}} title="ჩამოტვირთვა"><Download size={17}/></button>}<button onClick={()=>setConfirmDel(t)} className="px-3 rounded-xl" style={{background:C.redDim,color:C.redSoft}} title="წაშლა"><Trash2 size={17}/></button></div>}/>);})}
       {tab==="board"&&(<div className="rounded-2xl overflow-hidden" style={{background:C.surface,border:`1px solid ${C.hair}`}}>{ranked.length===0?<div className="p-8 text-center" style={{color:C.mute,fontFamily:GEO}}>ჯერ არაფერია</div>:ranked.map((t,i)=>(<div key={t.id} className="flex items-center gap-3 p-4" style={{borderBottom:i<ranked.length-1?`1px solid ${C.hair}`:"none"}}><div style={{width:26,textAlign:"center",color:i===0?C.redSoft:C.mute,fontWeight:800}}>{i===0?<Award size={20}/>:i+1}</div><Avatar color={t.color} name={t.team} src={t.avatarURL} emoji={t.emoji} size={38}/><div className="flex-1 min-w-0"><div style={{color:C.white,fontWeight:600,fontFamily:GEO}}>{t.team}</div><div className="truncate" style={{color:C.mute,fontSize:12,fontFamily:GEO}}>{(t.versions||[]).length} ვერსია</div></div><span style={{color:t.total!=null?C.white:C.mute2,fontWeight:800,fontSize:18,fontFamily:GEO}}>{t.total!=null?`${t.total}/25`:"—"}</span></div>))}</div>)}
+      {tab==="accounts"&&(<div className="rounded-2xl overflow-hidden" style={{background:C.surface,border:`1px solid ${C.hair}`}}>
+        <div className="px-4 py-3" style={{borderBottom:`1px solid ${C.hair}`,color:C.mute,fontSize:12,fontFamily:GEO}}>ანგარიშის წაშლა შლის გუნდს, მის ფაილებსა და ვერსიებს. (შესვლის სრულად წასაშლელად — Firebase Console → Authentication.)</div>
+        {teams.length===0?<div className="p-8 text-center" style={{color:C.mute,fontFamily:GEO}}>ჯერ არაფერია</div>:teams.map((t,i)=>(<div key={t.id} className="flex items-center gap-3 p-4" style={{borderBottom:i<teams.length-1?`1px solid ${C.hair}`:"none"}}>
+          <Avatar color={t.color} name={t.team} src={t.avatarURL} emoji={t.emoji} size={40}/>
+          <div className="flex-1 min-w-0"><div style={{color:C.white,fontWeight:600,fontFamily:GEO}}>{t.team}</div><div className="truncate" style={{color:C.mute,fontSize:12,fontFamily:GEO}}>{(t.members||[]).join(" · ")||"—"}</div></div>
+          <span style={{color:C.mute2,fontSize:12,fontFamily:GEO}}>{(t.versions||[]).length} ვერსია</span>
+          <button onClick={()=>setConfirmDel(t)} className="px-3 py-2 rounded-xl" style={{background:C.redDim,color:C.redSoft}} title="წაშლა"><Trash2 size={17}/></button>
+        </div>))}
+      </div>)}
     </div>
     {open&&<ProjectModal team={open} admin onClose={()=>setOpen(null)} onSave={(id,s)=>{onGrade(id,s);setOpen(null);}} onDelete={(t)=>{setOpen(null);setConfirmDel(t);}}/>}
     {confirmDel&&(<Overlay onClose={()=>setConfirmDel(null)}><div className="w-full max-w-sm rounded-2xl p-6" style={{background:C.surface,border:`1px solid ${C.hair}`}}><div style={{color:C.white,fontWeight:700,fontFamily:GEO,marginBottom:8}}>წაშლა?</div><div style={{color:C.mute,fontSize:14,fontFamily:GEO,marginBottom:18}}>„{confirmDel.team}“ და ყველა ვერსია სამუდამოდ წაიშლება.</div><div className="flex gap-2"><Btn variant="ghost" className="flex-1" onClick={()=>setConfirmDel(null)}>გაუქმება</Btn><Btn className="flex-1" onClick={()=>{onDelete(confirmDel);setConfirmDel(null);}}>წაშლა</Btn></div></div></Overlay>)}
@@ -243,7 +252,7 @@ function StudentPortal({me,teams,announcements,onUpload,onDismiss,onLogout,onEdi
     <div className="max-w-xl mx-auto px-4 py-5">
       {/* own project */}
       <div className="rounded-2xl p-5 mb-5" style={{background:C.surface,border:`1px solid ${C.hair}`}}>
-        <div className="flex items-center gap-4"><Avatar color={me.color} name={me.team} src={me.avatarURL} emoji={me.emoji} size={60}/><div className="flex-1"><div style={{color:C.white,fontWeight:800,fontSize:19,fontFamily:GEO}}>{me.team}</div><div style={{color:C.mute,fontSize:13,fontFamily:GEO}}>{me.members.length} წევრი · შენი გუნდი</div></div>{tot!=null&&<div className="text-center"><div style={{color:C.redSoft,fontWeight:800,fontSize:22}}>{tot}<span style={{color:C.mute2,fontSize:13}}>/25</span></div><div style={{color:C.mute,fontSize:11,fontFamily:GEO}}>შეფასდა</div></div>}</div>
+        <div className="flex items-center gap-4"><Avatar color={me.color} name={me.team} src={me.avatarURL} emoji={me.emoji} size={60}/><div className="flex-1"><div style={{color:C.white,fontWeight:800,fontSize:19,fontFamily:GEO}}>{me.team}</div><div style={{color:C.mute,fontSize:13,fontFamily:GEO}}>{(me.members||[]).length} წევრი · შენი გუნდი</div></div>{tot!=null&&<div className="text-center"><div style={{color:C.redSoft,fontWeight:800,fontSize:22}}>{tot}<span style={{color:C.mute2,fontSize:13}}>/25</span></div><div style={{color:C.mute,fontSize:11,fontFamily:GEO}}>შეფასდა</div></div>}</div>
         <div className="mt-4 rounded-xl overflow-hidden" style={{border:`1px solid ${C.hair}`}}>
           {cur ? (<div style={{height:200,background:"#0e0e14"}}>{PREVIEWABLE.includes(cur.ext)?<ModelViewer src={cur.url}/>:<div className="w-full h-full flex flex-col items-center justify-center gap-2" style={{color:C.mute,fontFamily:GEO}}><FileBox size={40} color={C.mute2}/><div style={{fontSize:13}}>{cur.name}</div></div>}</div>)
             : (<div className="p-8 text-center" style={{color:C.mute,fontFamily:GEO}}><FileBox size={40} color={C.mute2} style={{margin:"0 auto 10px"}}/>ჯერ არაფერი გაქვს ატვირთული</div>)}
@@ -310,6 +319,12 @@ export default function App(){
       setView("landing");
     }catch(e){ try{ if(auth.currentUser) await auth.currentUser.delete(); }catch(_){} setErr(mapErr(e)); } finally{ setBusy(false); }
   };
+  const finishSetup=async(p,setErr)=>{ setBusy(true);
+    try{ const uid=authUser.uid; let avatarURL=null,avatarPath=null;
+      if(p.avatarMode==="photo"&&p.picFile){ try{ const a=await sbUpload(uid,p.picFile,"avatar_"); avatarURL=a.url; avatarPath=a.path; }catch(_){} }
+      await setDoc(doc(db,"teams",uid),{ ownerUid:uid, team:p.team, members:p.members, bio:p.bio, emoji:p.avatarMode==="photo"&&avatarURL?null:p.emoji, color:p.color, avatarURL, avatarPath, versions:[], scores:null, dismissed:[], createdAt:serverTimestamp() });
+    }catch(e){ setErr(mapErr(e)); } finally{ setBusy(false); }
+  };
   const editTeam=async(p,setErr)=>{ setBusy(true);
     try{ const uid=authUser.uid; const patch={ team:p.team, members:p.members, bio:p.bio, color:p.color, emoji:p.avatarMode==="photo"?null:p.emoji };
       if(p.avatarMode==="photo"){ if(p.picFile){ const a=await sbUpload(uid,p.picFile,"avatar_"); patch.avatarURL=a.url; patch.avatarPath=a.path; } else { patch.avatarURL=p.keepAvatarURL||null; patch.avatarPath=p.keepAvatarPath||null; } }
@@ -338,7 +353,7 @@ export default function App(){
   if(role==="student"){
     if(view==="student-edit"&&me) return <Frame><TeamForm mode="edit" initial={me} onSubmit={editTeam} onBack={()=>setView("landing")} busy={busy}/>{toast&&<Toast text={toast}/>}</Frame>;
     if(me) return (<Frame><StudentPortal me={me} teams={teams} announcements={announcements} onUpload={uploadVersion} onDismiss={dismiss} onLogout={logout} onEdit={()=>setView("student-edit")} uploading={uploading}/>{toast&&<Toast text={toast}/>}</Frame>);
-    return <Frame><Splash/></Frame>;
+    return (<Frame><TeamForm mode="finish" onSubmit={finishSetup} onBack={logout} busy={busy}/>{toast&&<Toast text={toast}/>}</Frame>);
   }
   return (<Frame>
     {view==="landing"&&<Landing onPick={r=>setView(r==="student"?"student-login":"admin-login")}/>}
