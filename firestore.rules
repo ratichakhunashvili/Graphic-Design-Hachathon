@@ -2,17 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null
-        && request.auth.token.email == 'ratichakhunashvili@skillwill.app';
+      return request.auth != null && request.auth.token.email == 'ratichakhunashvili@skillwill.app';
     }
     match /teams/{uid} {
-      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
-      // students may create/edit their own team, but CANNOT change their own scores
-      allow create: if request.auth != null && request.auth.uid == uid
-                    && request.resource.data.scores == null;
+      allow read: if request.auth != null;                       // all signed-in users see the feed
+      allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.scores == null;
       allow update: if isAdmin()
                     || (request.auth != null && request.auth.uid == uid
-                        && request.resource.data.scores == resource.data.scores);
+                        && request.resource.data.scores == resource.data.scores);   // students can't grade themselves
       allow delete: if isAdmin();
     }
     match /announcements/{id} {
